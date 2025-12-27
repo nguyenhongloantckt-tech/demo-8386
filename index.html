@@ -1,0 +1,763 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  ShoppingBag, 
+  Scissors, 
+  Coffee, 
+  Hotel, 
+  Calendar, 
+  MapPin, 
+  Phone, 
+  Facebook, 
+  Instagram, 
+  Video, 
+  Search,
+  Menu,
+  X,
+  CheckCircle,
+  Star,
+  Clock
+} from 'lucide-react';
+
+// --- DATA SOURCE (Dựa trên thông tin bạn cung cấp) ---
+
+const PRODUCT_CATEGORIES = [
+  {
+    id: 1,
+    name: "Thuốc & TPCN",
+    priceRange: "10.000 - 200.000 VNĐ",
+    items: ["Thuốc nhỏ mắt", "Thuốc trị rận", "Thuốc hỗ trợ tiêu hóa", "Vitamin tổng hợp"],
+    image: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&q=80&w=400"
+  },
+  {
+    id: 2,
+    name: "Thức ăn dinh dưỡng",
+    priceRange: "50.000 - 1.500.000 VNĐ",
+    items: ["Hạt khô (Dry Food)", "Pate & Súp (Wet Food)", "Thức ăn tươi (Raw Food)", "Bánh thưởng (Treats)"],
+    image: "https://images.unsplash.com/photo-1589924691195-41432c84c161?auto=format&fit=crop&q=80&w=400"
+  },
+  {
+    id: 3,
+    name: "Đồ chơi & Phụ kiện",
+    priceRange: "10.000 - 1.000.000 VNĐ",
+    items: ["Bát ăn, Balo vận chuyển", "Đồ chơi gặm, Cần câu mèo", "Ổ nệm, Chuồng, Cũi", "Quần áo, Vòng cổ"],
+    image: "https://images.unsplash.com/photo-1576201836106-db1758fd1c97?auto=format&fit=crop&q=80&w=400"
+  },
+  {
+    id: 4,
+    name: "Chăm sóc & Làm đẹp",
+    priceRange: "20.000 - 1.500.000 VNĐ",
+    items: ["Sữa tắm, Dầu xả", "Lược chải, Kìm cắt móng", "Nước hoa, Xịt khử mùi", "Dụng cụ vệ sinh tai"],
+    image: "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&q=80&w=400"
+  }
+];
+
+const CAFE_MENU = [
+  { name: "Matcha Latte", price: "55.000" },
+  { name: "Trà Đào Cam Sả", price: "50.000" },
+  { name: "Trà Sữa Ô Long", price: "50.000" },
+  { name: "Trà Sữa Nguyên Bản", price: "45.000" },
+  { name: "Bạc Xỉu", price: "40.000" },
+  { name: "Trà Ô Long", price: "40.000" },
+  { name: "Trà Hoa Cúc", price: "40.000" },
+  { name: "Trà Quất Mật Ong", price: "40.000" },
+  { name: "Cafe Sữa Đá", price: "35.000" },
+  { name: "Trà Nhài", price: "35.000" },
+];
+
+const SPA_PRICING = {
+  bath: {
+    dog: [
+      { weight: "< 3kg", price: "90.000" },
+      { weight: "3 - 5kg", price: "120.000" },
+      { weight: "5 - 7kg", price: "150.000" },
+      { weight: "7 - 10kg", price: "180.000" },
+    ],
+    cat: [
+      { weight: "< 3kg", price: "110.000" },
+      { weight: "3 - 5kg", price: "140.000" },
+      { weight: "5 - 7kg", price: "160.000" },
+      { weight: "7 - 10kg", price: "190.000" },
+    ]
+  },
+  grooming: {
+    dog: [
+      { weight: "< 3kg", price: "280.000" },
+      { weight: "3 - 5kg", price: "350.000" },
+      { weight: "5 - 7kg", price: "450.000" },
+      { weight: "7 - 10kg", price: "550.000" },
+    ],
+    cat: [
+      { weight: "< 3kg", price: "320.000" },
+      { weight: "3 - 5kg", price: "400.000" },
+      { weight: "5 - 7kg", price: "500.000" },
+      { weight: "7 - 10kg", price: "600.000" },
+    ]
+  }
+};
+
+const HOTEL_PRICING = {
+  normal: {
+    day: [
+      { weight: "< 3kg", price: "120.000" },
+      { weight: "3 - 5kg", price: "140.000" },
+      { weight: "5 - 7kg", price: "160.000" },
+      { weight: "7 - 10kg", price: "180.000" },
+    ],
+    week: [
+       { weight: "< 3kg", price: "840.000" },
+       { weight: "3 - 5kg", price: "940.000" },
+       { weight: "5 - 7kg", price: "1.040.000" },
+       { weight: "7 - 10kg", price: "1.140.000" },
+    ],
+    month: [
+       { weight: "< 3kg", price: "3.000.000" },
+       { weight: "3 - 5kg", price: "3.100.000" },
+       { weight: "5 - 7kg", price: "3.200.000" },
+       { weight: "7 - 10kg", price: "3.300.000" },
+    ]
+  },
+  vip: {
+    day: [
+      { weight: "< 3kg", price: "180.000" },
+      { weight: "3 - 5kg", price: "200.000" },
+      { weight: "5 - 7kg", price: "220.000" },
+      { weight: "7 - 10kg", price: "240.000" },
+    ],
+    week: [
+       { weight: "< 3kg", price: "1.200.000" },
+       { weight: "3 - 5kg", price: "1.300.000" },
+       { weight: "5 - 7kg", price: "1.400.000" },
+       { weight: "7 - 10kg", price: "1.500.000" },
+    ],
+    month: [
+       { weight: "< 3kg", price: "3.300.000" },
+       { weight: "3 - 5kg", price: "3.400.000" },
+       { weight: "5 - 7kg", price: "3.500.000" },
+       { weight: "7 - 10kg", price: "3.600.000" },
+    ]
+  }
+};
+
+// --- COMPONENTS ---
+
+const Navigation = ({ setPage, activePage, toggleBooking }) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <nav className="bg-white shadow-md sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between h-20">
+          <div className="flex items-center cursor-pointer" onClick={() => setPage('home')}>
+            {/* Logo Area */}
+            <div className="flex-shrink-0 flex items-center gap-2">
+              {/* CẬP NHẬT LOGO: Đã đổi sang file ảnh Screenshot bạn cung cấp */}
+              <img 
+                src="./Screenshot 2025-12-27 215027.png" 
+                alt="Cheese Pet Shop Logo" 
+                className="w-16 h-16 object-cover border-2 border-orange-100 rounded-full"
+                onError={(e) => {
+                  e.target.onerror = null; 
+                  e.target.src = "https://placehold.co/200x200/fbbf24/ffffff?text=Cheese+Pet";
+                }}
+              />
+              <div>
+                <h1 className="text-2xl font-bold text-gray-800">Cheese Pet Shop</h1>
+                <p className="text-xs text-orange-500 font-semibold uppercase tracking-wider">Ocean Park 1</p>
+              </div>
+            </div>
+          </div>
+          
+          {/* Desktop Menu */}
+          <div className="hidden md:flex items-center space-x-8">
+            {['home', 'shop', 'spa', 'hotel', 'cafe'].map((item) => (
+              <button
+                key={item}
+                onClick={() => setPage(item)}
+                className={`capitalize font-medium hover:text-orange-500 transition-colors ${activePage === item ? 'text-orange-600' : 'text-gray-600'}`}
+              >
+                {item === 'home' ? 'Trang Chủ' : item}
+              </button>
+            ))}
+            <button 
+              onClick={toggleBooking}
+              className="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2 rounded-full font-medium transition-colors shadow-lg hover:shadow-xl flex items-center gap-2"
+            >
+              <Calendar size={18} /> Đặt Lịch
+            </button>
+          </div>
+
+          {/* Mobile Menu Button */}
+          <div className="md:hidden flex items-center">
+            <button onClick={() => setIsOpen(!isOpen)} className="text-gray-600 hover:text-orange-500">
+              {isOpen ? <X size={28} /> : <Menu size={28} />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Menu */}
+      {isOpen && (
+        <div className="md:hidden bg-white border-t">
+          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+             {['home', 'shop', 'spa', 'hotel', 'cafe'].map((item) => (
+              <button
+                key={item}
+                onClick={() => { setPage(item); setIsOpen(false); }}
+                className="block w-full text-left px-3 py-3 rounded-md text-base font-medium text-gray-700 hover:text-orange-500 hover:bg-orange-50 capitalize"
+              >
+                {item === 'home' ? 'Trang Chủ' : item}
+              </button>
+            ))}
+             <button 
+              onClick={() => { toggleBooking(); setIsOpen(false); }}
+              className="w-full text-left px-3 py-3 rounded-md text-base font-medium text-orange-600 hover:bg-orange-50 font-bold"
+            >
+              Đặt Lịch Ngay
+            </button>
+          </div>
+        </div>
+      )}
+    </nav>
+  );
+};
+
+const Hero = ({ setPage }) => (
+  <div className="relative bg-orange-50 py-20 lg:py-32 overflow-hidden">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <div>
+          <span className="inline-block px-4 py-1 rounded-full bg-orange-100 text-orange-600 font-semibold text-sm mb-4">
+            📍 Ocean Park 1, Hà Nội
+          </span>
+          <h1 className="text-4xl md:text-6xl font-extrabold text-gray-900 leading-tight mb-6">
+            Thiên Đường Cho <br/> <span className="text-orange-500">Thú Cưng Của Bạn</span>
+          </h1>
+          <p className="text-lg text-gray-600 mb-8 leading-relaxed">
+            Chúng tôi cung cấp dịch vụ chăm sóc toàn diện: Từ Spa, Khách sạn 5 sao, Café thư giãn đến các sản phẩm chất lượng cao nhất.
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <button onClick={() => setPage('spa')} className="px-8 py-3 bg-orange-500 text-white rounded-full font-bold hover:bg-orange-600 transition shadow-lg">
+              Xem Dịch Vụ Spa
+            </button>
+            <button onClick={() => setPage('hotel')} className="px-8 py-3 bg-white text-orange-500 border-2 border-orange-500 rounded-full font-bold hover:bg-orange-50 transition">
+              Gửi Thú Cưng
+            </button>
+          </div>
+        </div>
+        <div className="relative">
+          <div className="absolute top-0 right-0 -mr-20 -mt-20 w-72 h-72 bg-yellow-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+          <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-72 h-72 bg-orange-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
+          <img 
+            src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&q=80&w=800" 
+            alt="Happy Dog" 
+            className="relative rounded-3xl shadow-2xl transform hover:scale-105 transition duration-500"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const ShopSection = () => (
+  <div className="py-16 bg-white">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="text-center mb-16">
+        <h2 className="text-3xl font-bold text-gray-900">Sản Phẩm Thương Mại</h2>
+        <p className="mt-4 text-gray-500">Đầy đủ mọi thứ cho Boss của bạn</p>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        {PRODUCT_CATEGORIES.map((cat) => (
+          <div key={cat.id} className="group bg-white rounded-2xl shadow-lg hover:shadow-xl transition overflow-hidden border border-gray-100">
+            <div className="h-48 overflow-hidden">
+              <img src={cat.image} alt={cat.name} className="w-full h-full object-cover group-hover:scale-110 transition duration-500" />
+            </div>
+            <div className="p-6">
+              <h3 className="text-xl font-bold text-gray-900 mb-2">{cat.name}</h3>
+              <p className="text-orange-500 font-semibold mb-4">{cat.priceRange}</p>
+              <ul className="text-sm text-gray-600 space-y-1 mb-4">
+                {cat.items.map((item, idx) => (
+                  <li key={idx} className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 bg-gray-400 rounded-full"></span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <button className="w-full py-2 bg-gray-50 text-gray-800 rounded-lg hover:bg-orange-500 hover:text-white transition font-medium">
+                Xem Chi Tiết
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+const SpaSection = () => {
+  const [activeTab, setActiveTab] = useState('bath'); // bath | grooming
+
+  return (
+    <div className="py-16 bg-blue-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold text-gray-900">Spa & Grooming</h2>
+          <p className="mt-4 text-gray-600 max-w-2xl mx-auto">
+            Dịch vụ tắm, cắt tỉa, massage giúp thú cưng thư giãn. Sử dụng sản phẩm cao cấp, quy trình chuyên nghiệp.
+          </p>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex justify-center mb-8">
+          <div className="bg-white p-1 rounded-full shadow-sm inline-flex">
+            <button 
+              onClick={() => setActiveTab('bath')}
+              className={`px-8 py-2 rounded-full font-medium transition ${activeTab === 'bath' ? 'bg-blue-500 text-white shadow' : 'text-gray-600 hover:text-blue-500'}`}
+            >
+              Tắm Vệ Sinh
+            </button>
+            <button 
+              onClick={() => setActiveTab('grooming')}
+              className={`px-8 py-2 rounded-full font-medium transition ${activeTab === 'grooming' ? 'bg-blue-500 text-white shadow' : 'text-gray-600 hover:text-blue-500'}`}
+            >
+              Cắt Tỉa Tạo Kiểu
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {/* DOG Pricing */}
+          <div className="bg-white rounded-2xl shadow-lg p-8 relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-4 opacity-10">
+              <i className="fas fa-dog text-9xl text-blue-500"></i> {/* Placeholder for icon */}
+            </div>
+            <h3 className="text-2xl font-bold text-blue-600 mb-6 flex items-center gap-2">
+              <span className="text-3xl">🐶</span> Dịch Vụ Cho Chó
+            </h3>
+            <div className="space-y-4">
+              {SPA_PRICING[activeTab].dog.map((tier, idx) => (
+                <div key={idx} className="flex justify-between items-center border-b border-gray-100 pb-2">
+                  <span className="text-gray-600 font-medium">{tier.weight}</span>
+                  <span className="text-gray-900 font-bold text-lg">{tier.price} đ</span>
+                </div>
+              ))}
+            </div>
+            <div className="mt-6 p-4 bg-blue-50 rounded-xl text-sm text-blue-800">
+               {activeTab === 'bath' ? (
+                 <p>Bao gồm: Tắm, sấy, chải lông, vệ sinh tai, cắt móng, vắt tuyến hôi (theo yêu cầu).</p>
+               ) : (
+                 <p>Bao gồm: Combo tắm vệ sinh + Cắt tỉa tạo kiểu theo yêu cầu, cạo bàn chân, bụng, hậu môn.</p>
+               )}
+            </div>
+          </div>
+
+          {/* CAT Pricing */}
+          <div className="bg-white rounded-2xl shadow-lg p-8 relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-4 opacity-10">
+              <i className="fas fa-cat text-9xl text-pink-500"></i>
+            </div>
+            <h3 className="text-2xl font-bold text-pink-500 mb-6 flex items-center gap-2">
+              <span className="text-3xl">🐱</span> Dịch Vụ Cho Mèo
+            </h3>
+            <div className="space-y-4">
+              {SPA_PRICING[activeTab].cat.map((tier, idx) => (
+                <div key={idx} className="flex justify-between items-center border-b border-gray-100 pb-2">
+                  <span className="text-gray-600 font-medium">{tier.weight}</span>
+                  <span className="text-gray-900 font-bold text-lg">{tier.price} đ</span>
+                </div>
+              ))}
+            </div>
+             <div className="mt-6 p-4 bg-pink-50 rounded-xl text-sm text-pink-800">
+               {activeTab === 'bath' ? (
+                 <p>Đặc biệt: Sử dụng sữa tắm chuyên dụng cho mèo, thao tác nhẹ nhàng, massage thư giãn.</p>
+               ) : (
+                 <p>Bao gồm: Cạo lông hoặc cắt tỉa theo yêu cầu, gỡ rối lông, vệ sinh toàn diện.</p>
+               )}
+            </div>
+          </div>
+        </div>
+
+        {/* Extra Services */}
+        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
+          <div className="bg-white p-4 rounded-xl shadow border border-gray-100 flex justify-between items-center">
+             <span className="font-medium text-gray-700">Vắt tuyến hôi</span>
+             <span className="font-bold text-orange-500">50k - 150k</span>
+          </div>
+          <div className="bg-white p-4 rounded-xl shadow border border-gray-100 flex justify-between items-center">
+             <span className="font-medium text-gray-700">Chụp ảnh Decor theo mùa</span>
+             <span className="font-bold text-orange-500">150k - 500k</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const HotelSection = () => {
+  const [packageType, setPackageType] = useState('normal'); // normal | vip
+  const [trackingCode, setTrackingCode] = useState('');
+  const [isTracking, setIsTracking] = useState(false);
+
+  const handleTracking = (e) => {
+    e.preventDefault();
+    if(trackingCode) setIsTracking(true);
+  };
+
+  return (
+    <div className="py-16 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        {/* Tracking Widget */}
+        <div className="bg-gray-900 text-white rounded-3xl p-8 mb-16 shadow-2xl overflow-hidden relative">
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <div className="flex items-center gap-3 mb-4">
+                <Video className="text-green-400 animate-pulse" />
+                <h3 className="text-2xl font-bold">Theo Dõi Thú Cưng 24/7</h3>
+              </div>
+              <p className="text-gray-300 mb-6">
+                Bạn đang gửi bé tại khách sạn? Nhập mã đơn hàng để xem trực tiếp qua Camera và nhật ký chăm sóc.
+              </p>
+              {!isTracking ? (
+                <form onSubmit={handleTracking} className="flex gap-2">
+                  <input 
+                    type="text" 
+                    placeholder="Nhập mã (VD: PET123)" 
+                    className="flex-1 px-4 py-3 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    value={trackingCode}
+                    onChange={(e) => setTrackingCode(e.target.value)}
+                  />
+                  <button type="submit" className="bg-orange-500 hover:bg-orange-600 px-6 py-3 rounded-lg font-bold transition">
+                    Xem Ngay
+                  </button>
+                </form>
+              ) : (
+                <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                  <div className="flex justify-between items-center mb-4 border-b border-gray-700 pb-2">
+                     <span className="font-bold text-green-400">● Trực Tiếp</span>
+                     <button onClick={() => setIsTracking(false)} className="text-xs text-gray-400 hover:text-white">Thoát</button>
+                  </div>
+                  <div className="aspect-video bg-black rounded flex items-center justify-center mb-3 relative overflow-hidden group">
+                     <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&q=80&w=800" className="opacity-80 object-cover w-full h-full" alt="Cam feed"/>
+                     <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="bg-black/50 px-3 py-1 rounded text-sm">Camera 01 - Khu Vực Mèo VIP</span>
+                     </div>
+                  </div>
+                  <div className="space-y-2 text-sm text-gray-300">
+                    <p>🕒 10:30 - Bé đã ăn sáng (Hạt + Pate)</p>
+                    <p>🕒 09:00 - Đi dạo sân cỏ</p>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="hidden lg:block">
+               <img src="https://images.unsplash.com/photo-1601758228041-f3b2795255f1?auto=format&fit=crop&q=80&w=600" className="rounded-xl shadow-lg border-4 border-gray-700" alt="Hotel"/>
+            </div>
+          </div>
+        </div>
+
+        {/* Pricing Tables */}
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold text-gray-900">Khách Sạn Thú Cưng</h2>
+          <div className="flex justify-center mt-6 gap-4">
+             <button 
+                onClick={() => setPackageType('normal')}
+                className={`px-6 py-2 rounded-lg font-bold border-2 transition ${packageType === 'normal' ? 'bg-teal-500 border-teal-500 text-white' : 'border-teal-500 text-teal-500'}`}
+             >
+               Gói Thường
+             </button>
+             <button 
+                onClick={() => setPackageType('vip')}
+                className={`px-6 py-2 rounded-lg font-bold border-2 transition ${packageType === 'vip' ? 'bg-orange-500 border-orange-500 text-white' : 'border-orange-500 text-orange-500'}`}
+             >
+               Gói VIP
+             </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+           {/* Features Column */}
+           <div className="lg:col-span-1 bg-gray-50 rounded-2xl p-6 h-full">
+              <h3 className="text-xl font-bold mb-4">Quyền Lợi {packageType === 'vip' ? 'VIP' : 'Tiêu Chuẩn'}</h3>
+              <ul className="space-y-4">
+                <li className="flex items-start gap-3">
+                  <CheckCircle className="text-green-500 shrink-0" size={20}/>
+                  <span className="text-gray-700">Nhiệt độ phòng &lt; 28 độ C</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckCircle className="text-green-500 shrink-0" size={20}/>
+                  <span className="text-gray-700">
+                    {packageType === 'vip' ? 'Dọn vệ sinh 3 lần/ngày' : 'Dọn vệ sinh 2 lần/ngày'}
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckCircle className="text-green-500 shrink-0" size={20}/>
+                  <span className="text-gray-700">Đi dạo, tắm nắng 30p/ngày</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckCircle className="text-green-500 shrink-0" size={20}/>
+                  <span className="text-gray-700">
+                    {packageType === 'vip' ? 'Thực đơn tự chọn' : 'Thực đơn cố định'}
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckCircle className="text-green-500 shrink-0" size={20}/>
+                  <span className="text-gray-700">
+                    {packageType === 'vip' ? 'Tắm miễn phí 4 ngày/lần' : 'Tắm miễn phí 7 ngày/lần'}
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Video className="text-orange-500 shrink-0" size={20}/>
+                  <span className="text-gray-700 font-medium">Camera giám sát 24/24</span>
+                </li>
+              </ul>
+           </div>
+
+           {/* Pricing Table */}
+           <div className="lg:col-span-2 overflow-x-auto">
+             <table className="w-full text-left border-collapse">
+               <thead>
+                 <tr>
+                   <th className="p-4 border-b-2 border-gray-100 bg-gray-50 rounded-tl-xl text-gray-500 font-semibold">Cân Nặng</th>
+                   <th className="p-4 border-b-2 border-gray-100 bg-gray-50 text-gray-900 font-bold">Theo Ngày</th>
+                   <th className="p-4 border-b-2 border-gray-100 bg-gray-50 text-gray-900 font-bold">Theo Tuần</th>
+                   <th className="p-4 border-b-2 border-gray-100 bg-gray-50 rounded-tr-xl text-gray-900 font-bold">Theo Tháng</th>
+                 </tr>
+               </thead>
+               <tbody>
+                 {HOTEL_PRICING[packageType].day.map((item, index) => (
+                   <tr key={index} className="hover:bg-gray-50 transition">
+                     <td className="p-4 border-b border-gray-100 font-medium">{item.weight}</td>
+                     <td className="p-4 border-b border-gray-100 text-orange-600 font-bold">{item.price}</td>
+                     <td className="p-4 border-b border-gray-100">{HOTEL_PRICING[packageType].week[index].price}</td>
+                     <td className="p-4 border-b border-gray-100">{HOTEL_PRICING[packageType].month[index].price}</td>
+                   </tr>
+                 ))}
+               </tbody>
+             </table>
+             <p className="mt-4 text-sm text-gray-500 italic">* Lưu ý: Giá trên chưa bao gồm phụ phí ngày Lễ/Tết.</p>
+           </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const CafeSection = () => (
+  <div className="py-16 bg-amber-50 relative overflow-hidden">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="text-center mb-12">
+        <span className="text-amber-600 font-bold uppercase tracking-widest text-sm">Thư giãn cùng Boss</span>
+        <h2 className="text-4xl font-extrabold text-gray-900 mt-2 mb-4">Pet Coffee Menu</h2>
+        <p className="text-gray-600">Không gian tuyệt vời để bạn chờ đợi trong lúc thú cưng làm Spa</p>
+      </div>
+
+      <div className="bg-white rounded-3xl shadow-xl p-8 md:p-12 border-2 border-amber-100">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
+          {CAFE_MENU.map((item, idx) => (
+            <div key={idx} className="flex justify-between items-end border-b border-dashed border-amber-200 pb-2">
+              <div className="flex items-center gap-3">
+                 <Coffee className="text-amber-500" size={18} />
+                 <span className="text-lg font-medium text-gray-800">{item.name}</span>
+              </div>
+              <span className="text-xl font-bold text-amber-600">{item.price}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const BookingModal = ({ isOpen, onClose }) => {
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-[100] overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+      <div className="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onClick={onClose}></div>
+        <span className="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+        <div className="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full">
+          <div className="bg-orange-500 px-4 py-3 flex justify-between items-center">
+             <h3 className="text-lg leading-6 font-bold text-white" id="modal-title">Đặt Lịch Dịch Vụ</h3>
+             <button onClick={onClose} className="text-white hover:text-orange-200"><X size={24}/></button>
+          </div>
+          <div className="px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+             <form className="space-y-4">
+               <div>
+                 <label className="block text-sm font-medium text-gray-700">Tên của bạn</label>
+                 <input type="text" className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-orange-500 focus:border-orange-500" />
+               </div>
+               <div>
+                 <label className="block text-sm font-medium text-gray-700">Số điện thoại</label>
+                 <input type="tel" className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2" />
+               </div>
+               <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Loại thú cưng</label>
+                    <select className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                       <option>Chó</option>
+                       <option>Mèo</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Cân nặng (ước lượng)</label>
+                    <select className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                       <option>&lt; 3kg</option>
+                       <option>3 - 5kg</option>
+                       <option>5 - 7kg</option>
+                       <option>7 - 10kg</option>
+                    </select>
+                  </div>
+               </div>
+               <div>
+                 <label className="block text-sm font-medium text-gray-700">Dịch vụ quan tâm</label>
+                 <select className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                    <option>Spa - Tắm vệ sinh</option>
+                    <option>Spa - Cắt tỉa tạo kiểu</option>
+                    <option>Khách sạn (Gửi qua đêm)</option>
+                    <option>Tư vấn mua hàng</option>
+                 </select>
+               </div>
+               <div>
+                 <label className="block text-sm font-medium text-gray-700">Ngày dự kiến</label>
+                 <input type="date" className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2" />
+               </div>
+               <button type="button" className="w-full bg-orange-600 text-white font-bold py-3 rounded-lg hover:bg-orange-700 transition">
+                 Xác Nhận Đặt Lịch
+               </button>
+             </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const Footer = () => (
+  <footer className="bg-gray-900 text-white pt-16 pb-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
+        <div>
+           <div className="flex items-center gap-2 mb-4 text-orange-500">
+              <Scissors size={32} />
+              <span className="text-2xl font-bold text-white">Cheese Pet Shop</span>
+           </div>
+           <p className="text-gray-400 mb-6">
+             Hệ sinh thái chăm sóc thú cưng toàn diện tại Ocean Park. Nơi tình yêu thương được gửi trao.
+           </p>
+           <div className="flex space-x-4">
+              <a href="#" className="text-gray-400 hover:text-white"><Facebook /></a>
+              <a href="#" className="text-gray-400 hover:text-white"><Instagram /></a>
+           </div>
+        </div>
+        <div>
+           <h4 className="text-lg font-bold mb-4">Thông Tin Liên Hệ</h4>
+           <ul className="space-y-3 text-gray-400">
+             <li className="flex items-start gap-3">
+               <MapPin className="text-orange-500 shrink-0 mt-1" size={18}/>
+               <span>Tòa S2.xx, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội</span>
+             </li>
+             <li className="flex items-center gap-3">
+               <Phone className="text-orange-500 shrink-0" size={18}/>
+               <span>0987.654.321 (Hotline/Zalo)</span>
+             </li>
+             <li className="flex items-center gap-3">
+               <Clock className="text-orange-500 shrink-0" size={18}/>
+               <span>8:00 - 22:00 (Hàng ngày)</span>
+             </li>
+           </ul>
+        </div>
+        <div>
+           <h4 className="text-lg font-bold mb-4">Bản Đồ</h4>
+           {/* Placeholder Map */}
+           <div className="bg-gray-800 h-40 rounded-lg flex items-center justify-center border border-gray-700">
+              <span className="text-gray-500 text-sm">Google Maps Placeholder</span>
+           </div>
+        </div>
+      </div>
+      <div className="border-t border-gray-800 pt-8 text-center text-gray-500 text-sm">
+        &copy; 2024 Cheese Pet Shop Ocean Park. All rights reserved.
+      </div>
+    </div>
+  </footer>
+);
+
+// --- MAIN APP ---
+
+const App = () => {
+  const [currentPage, setCurrentPage] = useState('home');
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentPage]);
+
+  const renderContent = () => {
+    switch(currentPage) {
+      case 'shop': return <ShopSection />;
+      case 'spa': return <SpaSection />;
+      case 'hotel': return <HotelSection />;
+      case 'cafe': return <CafeSection />;
+      default: 
+        return (
+          <>
+            <Hero setPage={setCurrentPage} />
+            <div className="py-10 bg-gray-50">
+               <div className="max-w-7xl mx-auto px-4">
+                  <h2 className="text-2xl font-bold text-center mb-8">Dịch Vụ Nổi Bật</h2>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                     <div onClick={() => setCurrentPage('shop')} className="cursor-pointer bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition text-center group">
+                        <ShoppingBag className="mx-auto text-orange-500 mb-4 group-hover:scale-110 transition" size={40}/>
+                        <h3 className="font-bold text-lg mb-2">Pet Shop</h3>
+                        <p className="text-gray-500 text-sm">Thức ăn & Phụ kiện đa dạng</p>
+                     </div>
+                     <div onClick={() => setCurrentPage('spa')} className="cursor-pointer bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition text-center group">
+                        <Scissors className="mx-auto text-blue-500 mb-4 group-hover:scale-110 transition" size={40}/>
+                        <h3 className="font-bold text-lg mb-2">Spa & Grooming</h3>
+                        <p className="text-gray-500 text-sm">Tắm rửa & Cắt tỉa chuyên nghiệp</p>
+                     </div>
+                     <div onClick={() => setCurrentPage('hotel')} className="cursor-pointer bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition text-center group">
+                        <Hotel className="mx-auto text-teal-500 mb-4 group-hover:scale-110 transition" size={40}/>
+                        <h3 className="font-bold text-lg mb-2">Pet Hotel</h3>
+                        <p className="text-gray-500 text-sm">Trông giữ 24/7 có Camera</p>
+                     </div>
+                  </div>
+               </div>
+            </div>
+            <ShopSection />
+            <CafeSection />
+          </>
+        );
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-white font-sans text-gray-900">
+      <Navigation 
+        activePage={currentPage} 
+        setPage={setCurrentPage} 
+        toggleBooking={() => setIsBookingOpen(true)}
+      />
+      
+      <main>
+        {renderContent()}
+      </main>
+
+      <Footer />
+      
+      <BookingModal 
+        isOpen={isBookingOpen} 
+        onClose={() => setIsBookingOpen(false)} 
+      />
+      
+      {/* Quick Call Button Mobile */}
+      <div className="fixed bottom-6 right-6 md:hidden z-40">
+        <button className="bg-green-500 text-white p-4 rounded-full shadow-lg hover:bg-green-600 transition animate-bounce">
+           <Phone size={24} />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default App;
